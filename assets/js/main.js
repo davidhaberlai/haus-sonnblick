@@ -335,3 +335,35 @@
     }));
   });
 })();
+
+/* Live-Webcam Kaiserburg (V4.16): Bild alle 5 Minuten neu laden, solange die Seite sichtbar ist.
+   Neues Bild wird erst vorgeladen und dann getauscht – kein Flackern. Fällt die Kamera aus,
+   zeigt der große Rahmen einen Hinweis, die kleine Kachel auf der Startseite verschwindet. */
+(function () {
+  var cams = [].slice.call(document.querySelectorAll('img[data-webcam]'));
+  if (!cams.length) return;
+  function box(img) { return img.closest('[data-webcam-box]'); }
+  cams.forEach(function (img) {
+    img.addEventListener('error', function () { var b = box(img); if (b) b.classList.add('is-off'); });
+    img.addEventListener('load', function () { var b = box(img); if (b) b.classList.remove('is-off'); });
+    if (img.complete && img.naturalWidth === 0 && img.currentSrc) { var b = box(img); if (b) b.classList.add('is-off'); }
+  });
+  function bust(u, t) { return u.split('?')[0] + '?t=' + t; }
+  var last = Date.now();
+  function refresh() {
+    if (document.hidden || Date.now() - last < 60000) return;
+    last = Date.now();
+    var t = Math.floor(last / 60000);
+    cams.forEach(function (img) {
+      if (!img.currentSrc) return; // noch nicht geladen (lazy) – lädt beim Scrollen ohnehin aktuell
+      var pre = new Image();
+      pre.onload = function () {
+        img.srcset = img.srcset.split(',').map(function (c) { c = c.trim().split(/\s+/); return bust(c[0], t) + ' ' + c[1]; }).join(', ');
+        img.src = bust(img.src, t);
+      };
+      pre.src = bust(img.currentSrc, t);
+    });
+  }
+  setInterval(refresh, 5 * 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 5 * 60000) refresh(); });
+})();
