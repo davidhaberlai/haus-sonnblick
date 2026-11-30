@@ -41,6 +41,14 @@
   status = 404
   force = true
 
+# Alter englischer QR-Code der Gästemappe (bereits gedruckt) → aktuelle Guest Information.
+# Nicht entfernen, solange die alten QR-Codes in den Zimmern hängen.
+[[redirects]]
+  from = "/images/stories/guestinformation.pdf"
+  to = "/images/stories/content/guestinformation.pdf"
+  status = 301
+  force = true
+
 # Online-Buchung (feratel booking&more) – alle „Buchen“-Buttons der Website
 # zeigen auf diese Adressen. Ändert sich der Buchungslink, nur hier anpassen.
 [[redirects]]
