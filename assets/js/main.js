@@ -367,3 +367,20 @@
   setInterval(refresh, 5 * 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 5 * 60000) refresh(); });
 })();
+
+/* Karte erst nach Klick laden (Datenschutz, V4.18) */
+(function () {
+  document.querySelectorAll('.mapc').forEach(function (box) {
+    var btn = box.querySelector('.mapc__btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.title = box.getAttribute('data-map-title') || 'Karte';
+      f.src = box.getAttribute('data-map-src');
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.allowFullscreen = true;
+      box.replaceWith(f);
+      f.focus();
+    });
+  });
+})();
